@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}Libro | Biblioteca de Software UTM{% endblock %}
+{% block content %}
+<div class="bg-white rounded-4 shadow-sm p-4">
+  <div class="d-flex justify-content-between align-items-start gap-3">
+    <div>
+      <h2 class="fw-bold">{{ book.title }}</h2>
+      <div class="text-muted">{{ book.author }} · {{ book.category }}</div>
+      <div class="small mt-2">ISBN: <b>{{ book.isbn }}</b>{% if book.year %} · Año: {{ book.year }}{% endif %}</div>
+      <div class="small mt-2">Disponibles: <b>{{ book.available_copies }}</b> / {{ book.total_copies }}</div>
+    </div>
+    {% if book.cover_url %}
+      <img src="{{ book.cover_url }}" alt="Portada" class="rounded-3" style="width:140px; height:200px; object-fit:cover;">
+    {% endif %}
+  </div>
+
+  {% if book.description %}
+    <hr>
+    <p class="mb-0">{{ book.description }}</p>
+  {% endif %}
+
+  <hr>
+  <div class="d-flex gap-2 flex-wrap">
+    <a class="btn btn-outline-primary" href="{% url 'books' %}">Volver</a>
+
+    {% if user.is_authenticated %}
+      {% if book.available_copies > 0 %}
+        <form method="post" action="{% url 'borrow_book' book.id %}">
+          {% csrf_token %}
+          <button class="btn btn-success" type="submit">Prestar</button>
+        </form>
+      {% endif %}
+    {% endif %}
+
+    {% if user.is_staff %}
+      <a class="btn btn-warning" href="{% url 'book_update' book.id %}">Editar</a>
+      <a class="btn btn-danger" href="{% url 'book_delete' book.id %}">Eliminar</a>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
