@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}Mis préstamos | Biblioteca de Software UTM{% endblock %}
+{% block content %}
+<h2 class="fw-bold mb-3">Mis préstamos</h2>
+
+<div class="bg-white rounded-4 shadow-sm p-4 mb-4">
+  <h5 class="fw-semibold">Activos</h5>
+  {% if active_loans %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Libro</th>
+            <th>Prestado</th>
+            <th>Vence</th>
+            <th></th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in active_loans %}
+          <tr>
+            <td>
+              <a href="{% url 'book_detail' l.book.id %}">{{ l.book.title }}</a><br>
+              <span class="text-muted small">{{ l.book.author }}</span>
+            </td>
+            <td>{{ l.borrowed_at|date:"Y-m-d H:i" }}</td>
+            <td>{% if l.due_at %}{{ l.due_at|date:"Y-m-d" }}{% endif %}</td>
+            <td class="text-end">
+              <form method="post" action="{% url 'return_loan' l.id %}">
+                {% csrf_token %}
+                <button class="btn btn-sm btn-success">Devolver</button>
+              </form>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-muted">No tienes préstamos activos.</div>
+  {% endif %}
+</div>
+
+<div class="bg-white rounded-4 shadow-sm p-4">
+  <h5 class="fw-semibold">Historial</h5>
+  {% if history_loans %}
+    <div class="table-responsive">
+      <table class="table align-middle">
+        <thead>
+          <tr>
+            <th>Libro</th>
+            <th>Prestado</th>
+            <th>Devuelto</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for l in history_loans %}
+          <tr>
+            <td>{{ l.book.title }}</td>
+            <td>{{ l.borrowed_at|date:"Y-m-d H:i" }}</td>
+            <td>{{ l.returned_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% else %}
+    <div class="text-muted">Aún no hay historial.</div>
+  {% endif %}
+</div>
+{% endblock %}
